@@ -1,11 +1,13 @@
+[English](README.md) · [🇺🇦 Українська версія](README.uk.md)
+
 <div align="center">
   <img src="docs/icon.png" alt="" width="96">
   <h1>homerea</h1>
-  <p><strong>Click buttons and scroll on macOS without reaching for the mouse.</strong></p>
+  <p><strong>An independent Homerow alternative for macOS. Click buttons and scroll with the keyboard.</strong></p>
   <p>macOS 13+ · Apple Silicon &amp; Intel · Swift + AppKit</p>
 
   <a href="https://github.com/money-stash/homerea/releases/latest/download/homerea-macOS.zip"><strong>Download for Mac ↓</strong></a> ·
-  <a href="README.uk.md">Українською</a> ·
+  <a href="README.uk.md"><strong>Читати українською</strong></a> ·
   <a href="#build-from-source">Build from source</a>
 </div>
 

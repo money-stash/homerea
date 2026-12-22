@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/icon.png" alt="" width="96">
   <h1>homerea</h1>
-  <p><strong>Натискай кнопки й гортай сторінки на Mac за допомогою клавіатури.</strong></p>
+  <p><strong>Незалежний аналог Homerow для macOS. Натискай кнопки й гортай сторінки з клавіатури.</strong></p>
   <p>macOS 13+ · Apple Silicon та Intel · Swift + AppKit</p>
 
   <a href="https://github.com/money-stash/homerea/releases/latest/download/homerea-macOS.zip"><strong>Завантажити для Mac ↓</strong></a> ·
