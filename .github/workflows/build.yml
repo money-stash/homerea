@@ -1,0 +1,22 @@
+name: macOS build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  universal:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: ./build.sh
+      - name: Verify packaged app
+        run: |
+          cd dist
+          shasum -a 256 -c SHA256SUMS
+          ditto -x -k homerea-macOS.zip unpacked
+          codesign --verify --strict unpacked/homerea.app
+          xcrun lipo -verify_arch arm64 x86_64 unpacked/homerea.app/Contents/MacOS/homerea
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homerea-macOS
+          path: dist/
