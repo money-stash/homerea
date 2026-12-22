@@ -31,7 +31,7 @@ TestClick and TestPair exercise single and paired labels. TestScroll checks J/K 
 1. Update both version fields in Resources/Info.plist.
 2. Run `./build.sh` and test the unpacked build on a Mac. The binary is ad hoc signed. Developer ID signing and Apple notarization require a separate release process.
 3. Copy the tested pair together with `cp dist/homerea-macOS.zip dist/SHA256SUMS downloads/`. Run `(cd downloads && shasum -a 256 -c SHA256SUMS)`.
-4. Include both files in the release commit so README downloads stay current. The GitHub Actions workflow checks the build and stores an artifact. It does not publish releases.
+4. Include both files in the release commit to keep the bundled download current. Attach both files to the GitHub release for the README links. The GitHub Actions workflow checks the build and stores an artifact. It does not publish releases.
 
 To regenerate the icon, run the following from the root.
 

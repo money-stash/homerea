@@ -4,7 +4,7 @@
   <p><strong>Click buttons and scroll on macOS without reaching for the mouse.</strong></p>
   <p>macOS 13+ · Apple Silicon &amp; Intel · Swift + AppKit</p>
 
-  <a href="downloads/homerea-macOS.zip?raw=true"><strong>Download for Mac ↓</strong></a> ·
+  <a href="https://github.com/money-stash/homerea/releases/latest/download/homerea-macOS.zip"><strong>Download for Mac ↓</strong></a> ·
   <a href="README.uk.md">Українською</a> ·
   <a href="#build-from-source">Build from source</a>
 </div>
@@ -17,11 +17,11 @@ Press **⇧⌘L** to label the controls in your active window. Type the letters 
 
 ## Install
 
-1. [Download homerea for Mac](downloads/homerea-macOS.zip?raw=true), unzip it and move **homerea.app** to **Applications** before opening it.
+1. [Download homerea for Mac](https://github.com/money-stash/homerea/releases/latest/download/homerea-macOS.zip), unzip it and move **homerea.app** to **Applications** before opening it.
 2. Quit any other utility using **⇧⌘L** or **⇧⌘J**, including KeyTap or Homerow. Open homerea and look for its name in the menu bar.
 3. In **System Settings → Privacy & Security → Accessibility**, enable **homerea**. If missing, click **+** and select the app in Applications.
 
-**First launch.** This build is ad hoc signed and hasn't been notarized by Apple. macOS may block the downloaded copy. You can [build it locally](#build-from-source). Only if you trust the download, use **Open Anyway** under **Privacy & Security** after attempting to open it. [SHA-256 checksum](downloads/SHA256SUMS)
+**First launch.** This build is ad hoc signed and hasn't been notarized by Apple. macOS may block the downloaded copy. You can [build it locally](#build-from-source). Only if you trust the download, use **Open Anyway** under **Privacy & Security** after attempting to open it. [SHA-256 checksum](https://github.com/money-stash/homerea/releases/latest/download/SHA256SUMS)
 
 ## Keyboard guide
 
