@@ -15,7 +15,9 @@ jobs:
           shasum -a 256 -c SHA256SUMS
           ditto -x -k homerea-macOS.zip unpacked
           codesign --verify --strict unpacked/homerea.app
-          xcrun lipo -verify_arch arm64 x86_64 unpacked/homerea.app/Contents/MacOS/homerea
+          archs=$(xcrun lipo -archs unpacked/homerea.app/Contents/MacOS/homerea)
+          echo "$archs" | grep -w arm64
+          echo "$archs" | grep -w x86_64
       - uses: actions/upload-artifact@v4
         with:
           name: homerea-macOS
