@@ -14,7 +14,8 @@ for arch in arm64 x86_64; do
 done
 bin="$app/Contents/MacOS/homerea"
 xcrun lipo -create "$temp/arm64" "$temp/x86_64" -output "$bin"
-codesign --force --sign - "$app"
+identity="${SIGNING_IDENTITY:-$(git config --local --get homerea.signingIdentity 2>/dev/null || true)}"
+codesign --force --timestamp=none --sign "${identity:--}" "$app"
 codesign --verify --strict "$app"
 "$bin" --test
 ditto -c -k --keepParent --norsrc "$app" "$temp/homerea-macOS.zip"

@@ -9,7 +9,61 @@ class Panel: NSPanel {
     if isVisible { controller.stop() }
   }
 }
+enum HintStyle: Int { case yellow, dark, glass }
+
 class Overlay: NSView {
+  private let darkFill = NSGradient(
+    starting: NSColor(white: 0.23, alpha: 1), ending: NSColor(white: 0.07, alpha: 1))!
+  private var glassLayer: NSView?
+  func clearGlass() {
+    glassLayer?.removeFromSuperview()
+    glassLayer = nil
+  }
+  func refresh() {
+    clearGlass()
+    needsDisplay = true
+    guard controller.hintStyle == .glass, !controller.scrolling else { return }
+    let host = NSView(frame: bounds)
+    #if compiler(>=6.2)
+      if #available(macOS 26, *) {
+        let group = NSGlassEffectContainerView(frame: bounds)
+        group.contentView = host
+        glassLayer = group
+      }
+    #endif
+    if glassLayer == nil { glassLayer = host }
+    if let layer = glassLayer { addSubview(layer) }
+    layoutHints(glassHost: host)
+  }
+  private func glassBadge(_ frame: CGRect, _ title: String, _ size: CGFloat) -> NSView {
+    let label = NSTextField(labelWithString: title)
+    label.font = NSFont.systemFont(ofSize: size, weight: .bold)
+    label.textColor = .labelColor
+    label.alignment = .center
+    label.sizeToFit()
+    let content = NSView(frame: CGRect(origin: .zero, size: frame.size))
+    label.frame = CGRect(
+      x: 0, y: (frame.height - label.frame.height) / 2, width: frame.width,
+      height: label.frame.height)
+    content.addSubview(label)
+    #if compiler(>=6.2)
+      if #available(macOS 26, *) {
+        let glass = NSGlassEffectView(frame: frame)
+        glass.cornerRadius = 5
+        glass.contentView = content
+        return glass
+      }
+    #endif
+    let material = NSVisualEffectView(frame: frame)
+    material.material = .hudWindow
+    material.blendingMode = .behindWindow
+    material.state = .active
+    material.wantsLayer = true
+    material.layer?.cornerRadius = 5
+    material.layer?.masksToBounds = true
+    material.addSubview(content)
+    return material
+  }
   let fill = NSGradient(
     starting: NSColor(srgbRed: 1, green: 0.96, blue: 0.64, alpha: 1),
     ending: NSColor(srgbRed: 1, green: 0.93, blue: 0.51, alpha: 1))!
@@ -34,12 +88,19 @@ class Overlay: NSView {
         withAttributes: attrs)
       return
     }
+    layoutHints(glassHost: nil)
+  }
+  private func layoutHints(glassHost: NSView?) {
+    let c = controller
+    let theme = c.hintStyle
+    let gradient = theme == .yellow ? fill : darkFill
     let fontSize = c.labelSize
-    let height = fontSize + 4
+    let height = fontSize + (theme == .glass ? 6 : 4)
     let style: [NSAttributedString.Key: Any] = [
-      .font: NSFont.systemFont(ofSize: fontSize, weight: .bold), .foregroundColor: NSColor.black,
+      .font: NSFont.systemFont(ofSize: fontSize, weight: .bold),
+      .foregroundColor: theme == .yellow ? NSColor.black : NSColor.white,
     ]
-    NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10).addClip()
+    if glassHost == nil { NSBezierPath(roundedRect: bounds, xRadius: 10, yRadius: 10).addClip() }
     var occupied = [CGRect]()
     let targets = c.items.map {
       CGRect(x: $0.minX - c.area.minX, y: c.area.maxY - $0.maxY, width: $0.width, height: $0.height)
@@ -58,8 +119,10 @@ class Overlay: NSView {
       var r = box(target.midX, target.midY)
       var direction = 0
       if c.grid {
-        NSColor.white.withAlphaComponent(0.55).setStroke()
-        NSBezierPath(rect: target).stroke()
+        if glassHost == nil {
+          NSColor.white.withAlphaComponent(0.55).setStroke()
+          NSBezierPath(rect: target).stroke()
+        }
       } else {
         // Prefer a pointer below the control. Keep the actual click at its center.
         let x = target.midX
@@ -84,12 +147,19 @@ class Overlay: NSView {
         }
         occupied.append(r.insetBy(dx: -1, dy: -1))
       }
-      let path = NSBezierPath(roundedRect: r, xRadius: 3, yRadius: 3)
-      let border = NSColor(white: 0.31, alpha: 1)
-      border.setStroke()
-      path.lineWidth = 1
-      path.stroke()
-      fill.draw(in: path, angle: -90)
+      if let host = glassHost {
+        host.addSubview(glassBadge(r, s as String, fontSize))
+        continue
+      }
+      let border =
+        theme == .yellow ? NSColor(white: 0.31, alpha: 1) : NSColor.white.withAlphaComponent(0.72)
+      if theme != .glass {
+        let path = NSBezierPath(roundedRect: r, xRadius: 3, yRadius: 3)
+        border.setStroke()
+        path.lineWidth = 1
+        path.stroke()
+        gradient.draw(in: path, angle: -90)
+      }
       if direction != 0 {
         let vertical = abs(direction) == 1
         let sign: CGFloat = direction > 0 ? 1 : -1
@@ -101,12 +171,13 @@ class Overlay: NSView {
         arrow.line(
           to: NSPoint(x: p.x - (vertical ? 0 : sign * 2), y: p.y + (vertical ? sign * 2 : 0)))
         arrow.line(to: NSPoint(x: p.x + (vertical ? 2.5 : 0), y: p.y + (vertical ? 0 : 2.5)))
-        fill.interpolatedColor(atLocation: direction == 1 ? 0 : 1).setFill()
+        gradient.interpolatedColor(atLocation: direction == 1 ? 0 : 1).setFill()
         arrow.fill()
         border.setStroke()
         arrow.lineJoinStyle = .round
         arrow.stroke()
       }
+      if theme == .glass { continue }
       s.draw(
         at: NSPoint(x: r.midX - size.width / 2, y: r.midY - size.height / 2), withAttributes: style)
     }

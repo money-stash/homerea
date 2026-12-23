@@ -45,11 +45,12 @@ class Controller: NSObject {
   var step: Int32 { Int32([45, 90, 150, 240][speedIndex]) }
   var labelSize: CGFloat { [9, 10, 12, 14][sizeIndex] }
 
+  var hintStyle: HintStyle { HintStyle(rawValue: prefs.integer(forKey: "hintStyle")) ?? .yellow }
   @objc func settings() {
     if panel.isVisible { stop() }
     if settingsWindow == nil {
       let w = PreferencesWindow(
-        contentRect: NSRect(x: 0, y: 0, width: 336, height: 278),
+        contentRect: NSRect(x: 0, y: 0, width: 336, height: 318),
         styleMask: [.titled, .closable], backing: .buffered, defer: false)
       w.title = tr("homerea — Налаштування", "homerea — Settings")
       w.isReleasedWhenClosed = false
@@ -64,14 +65,18 @@ class Controller: NSObject {
           ]
         ),
         (tr("Розмір міток", "Hint size"), ["9 pt", "10 pt", "12 pt", "14 pt"]),
+        (
+          tr("Стиль міток", "Hint style"),
+          [tr("Жовтий", "Yellow"), tr("Темний", "Dark"), "Liquid Glass"]
+        ),
       ]
       for (i, row) in rows.enumerated() {
-        let y = 144 - i * 40
+        let y = 184 - i * 40
         let label = NSTextField(labelWithString: row.0)
         label.frame = NSRect(x: 21, y: y + 4, width: 120, height: 20)
         let popup = NSPopUpButton(frame: NSRect(x: 144, y: y, width: 174, height: 28))
         popup.addItems(withTitles: row.1)
-        popup.selectItem(at: [reversed ? 1 : 0, speedIndex, sizeIndex][i])
+        popup.selectItem(at: [reversed ? 1 : 0, speedIndex, sizeIndex, hintStyle.rawValue][i])
         popup.tag = i
         popup.target = self
         popup.action = #selector(changePreference(_:))
@@ -81,7 +86,7 @@ class Controller: NSObject {
       for (i, title) in [tr("Режим кліків", "Click mode"), tr("Режим скролу", "Scroll mode")]
         .enumerated()
       {
-        let y = 230 - i * 40
+        let y = 270 - i * 40
         let label = NSTextField(labelWithString: title)
         label.frame = NSRect(x: 21, y: y + 4, width: 120, height: 20)
         let button = NSButton(
@@ -106,7 +111,7 @@ class Controller: NSObject {
     if sender.tag == 0 {
       prefs.set(sender.indexOfSelectedItem == 1, forKey: "reverseJK")
     } else {
-      prefs.set(sender.indexOfSelectedItem, forKey: sender.tag == 1 ? "speed" : "size")
+      prefs.set(sender.indexOfSelectedItem, forKey: ["speed", "size", "hintStyle"][sender.tag - 1])
     }
   }
   var speedIndex: Int { min(3, max(0, prefs.integer(forKey: "speed"))) }
@@ -184,6 +189,7 @@ class Controller: NSObject {
     scrolling = false
     generation += 1
     panel.orderOut(nil)
+    (panel.contentView as? Overlay)?.clearGlass()
     prefix = ""
     items = []
     codes = []
@@ -223,7 +229,7 @@ class Controller: NSObject {
     pid = owner
     scrolling = true
     panel.setFrame(screen.frame, display: false)
-    panel.contentView?.needsDisplay = true
+    (panel.contentView as? Overlay)?.refresh()
     panel.makeKeyAndOrderFront(nil)
   }
   @objc func show() {
@@ -274,7 +280,7 @@ class Controller: NSObject {
     items = list
     codes = labels(list.count)
     prefix = ""
-    panel.contentView?.needsDisplay = true
+    (panel.contentView as? Overlay)?.refresh()
   }
   func cells(_ box: CGRect, _ level: Int) {
     grid = true
@@ -325,7 +331,7 @@ class Controller: NSObject {
     }
     if key == 51 {
       if !prefix.isEmpty { prefix.removeLast() } else if grid { cells(area, 0) }
-      panel.contentView?.needsDisplay = true
+      (panel.contentView as? Overlay)?.refresh()
       return
     }
     guard let k = keys.firstIndex(of: Int(key)) else { return }
@@ -335,7 +341,7 @@ class Controller: NSObject {
       return
     }
     prefix = next
-    panel.contentView?.needsDisplay = true
+    (panel.contentView as? Overlay)?.refresh()
     guard codes[i] == next else { return }
     let rect = items[i]
     if grid && depth == 0 {

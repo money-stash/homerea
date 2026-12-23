@@ -23,7 +23,7 @@ Press **⇧⌘L** to label the controls in your active window. Type the letters 
 2. Quit any other utility using **⇧⌘L** or **⇧⌘J**, including KeyTap or Homerow. Open homerea and look for its name in the menu bar.
 3. In **System Settings → Privacy & Security → Accessibility**, enable **homerea**. If missing, click **+** and select the app in Applications.
 
-**First launch.** This build is ad hoc signed and hasn't been notarized by Apple. macOS may block the downloaded copy. You can [build it locally](#build-from-source). Only if you trust the download, use **Open Anyway** under **Privacy & Security** after attempting to open it. [SHA-256 checksum](https://github.com/money-stash/homerea/releases/latest/download/SHA256SUMS)
+**First launch.** This release uses a self-signed certificate and hasn't been notarized by Apple. macOS may block the downloaded copy. You can [build it locally](#build-from-source). Only if you trust the download, use **Open Anyway** under **Privacy & Security** after attempting to open it. [SHA-256 checksum](https://github.com/money-stash/homerea/releases/latest/download/SHA256SUMS)
 
 ## Keyboard guide
 
@@ -45,6 +45,8 @@ Press **⇧⌘L** to label the controls in your active window. Type the letters 
 <img src="docs/settings.png" alt="Shortcut recorder, scroll direction, speed and hint size" width="335" align="right">
 
 Open **homerea → Settings** in the menu bar. Click either shortcut and press the new combination. Include at least one of **⌘**, **⌥** or **⌃**. Press **Esc** to cancel.
+
+Pick **Yellow**, **Dark** or **Liquid Glass** for click hints. Liquid Glass uses the native effect on macOS 26+ and a frosted background on earlier systems.
 
 Choose a hint size from 9 to 14 pt, adjust the scroll speed or swap J and K. Settings are saved on this Mac. Key positions follow a US keyboard even when you switch input languages.
 
